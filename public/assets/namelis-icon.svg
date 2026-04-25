@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Namelis">
+  <rect width="192" height="192" rx="44" fill="#0f766e"/>
+  <path d="M63 42c17-9 23 8 33 8s16-17 33-8c22 12 27 43 13 72-8 17-7 52-28 52-15 0-10-38-18-38s-3 38-18 38c-21 0-20-35-28-52-14-29-9-60 13-72Z" fill="#fff"/>
+  <path d="M77 78h38M77 98h38" stroke="#0f766e" stroke-width="10" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,228 @@
+openapi: 3.0.3
+info:
+  title: Namelis Ops API
+  version: 0.1.0
+  description: API proposta para o MVP da plataforma Namelis.
+servers:
+  - url: https://api.example.com
+security:
+  - bearerAuth: []
+paths:
+  /api/me:
+    get:
+      summary: Dados do utilizador autenticado
+      tags: [Auth]
+      responses:
+        "200":
+          description: Utilizador autenticado
+  /api/clinics:
+    get:
+      summary: Lista clinicas
+      tags: [Clinics]
+      responses:
+        "200":
+          description: Lista paginada
+    post:
+      summary: Regista clinica para aprovacao
+      tags: [Clinics]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClinicInput"
+      responses:
+        "201":
+          description: Clinica criada
+  /api/categories:
+    get:
+      summary: Arvore de categorias editavel
+      tags: [Categories]
+      responses:
+        "200":
+          description: Arvore de categorias
+  /api/orders:
+    get:
+      summary: Lista pedidos conforme role do utilizador
+      tags: [Orders]
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: clinic_id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Lista paginada de pedidos
+    post:
+      summary: Cria pedido com odontograma e anexos
+      tags: [Orders]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Pedido criado
+  /api/orders/{order}/timeline:
+    get:
+      summary: Timeline e audit log do pedido
+      tags: [Orders]
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+      responses:
+        "200":
+          description: Timeline
+  /api/orders/{order}/messages:
+    post:
+      summary: Adiciona mensagem ao caso
+      tags: [Messages]
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body:
+                  type: string
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        "201":
+          description: Mensagem criada
+  /api/orders/{order}/transport-document:
+    post:
+      summary: Gera PDF A4 dobravel com codigo de barras
+      tags: [Documents]
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+      responses:
+        "201":
+          description: Documento gerado
+  /api/courier/jobs:
+    get:
+      summary: Lista recolhas e entregas do estafeta
+      tags: [Courier]
+      responses:
+        "200":
+          description: Jobs do dia
+  /api/courier/scans:
+    post:
+      summary: Confirma acao por scan de codigo
+      tags: [Courier]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [barcode, action]
+              properties:
+                barcode:
+                  type: string
+                action:
+                  type: string
+                  enum: [picked_up, delivered_to_lab, delivered_to_clinic]
+      responses:
+        "200":
+          description: Estado atualizado
+  /api/production/jobs:
+    get:
+      summary: Fila de producao do laboratorio
+      tags: [Production]
+      responses:
+        "200":
+          description: Jobs de producao
+  /api/production/jobs/{job}/advance:
+    post:
+      summary: Avanca estado de producao
+      tags: [Production]
+      parameters:
+        - in: path
+          name: job
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Estado atualizado
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+  parameters:
+    OrderId:
+      in: path
+      name: order
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    ClinicInput:
+      type: object
+      required: [name, nif, address, responsible_dentist, professional_license, email]
+      properties:
+        name:
+          type: string
+        nif:
+          type: string
+        address:
+          type: string
+        responsible_dentist:
+          type: string
+        professional_license:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          format: email
+    OrderInput:
+      type: object
+      required: [patient_reference, teeth, category_id, print_mode, requested_delivery_date]
+      properties:
+        patient_reference:
+          type: string
+        teeth:
+          type: array
+          items:
+            type: integer
+        category_id:
+          type: string
+          format: uuid
+        shade:
+          type: string
+        mounting_type:
+          type: string
+        finishing_step:
+          type: string
+        print_mode:
+          type: string
+          enum: [digital, physical]
+        clinical_notes:
+          type: string
+        requested_delivery_date:
+          type: string
+          format: date
+        files:
+          type: array
+          items:
+            type: string
+            format: binary
